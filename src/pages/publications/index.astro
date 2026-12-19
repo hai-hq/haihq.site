@@ -1,0 +1,109 @@
+---
+import Mark from "../../components/Mark.astro";
+import PublicationList from "../../components/PublicationList.astro";
+import { projects, publicationTypes } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+import { getPublications } from "../../lib/publications";
+
+const entries = await getPublications();
+
+const filters = [
+  { label: "All", key: "", value: "" },
+  ...Object.entries(publicationTypes).map(([value, label]) => ({
+    label: `${label}s`,
+    key: "type",
+    value,
+  })),
+  ...Object.entries(projects)
+    .filter(([value]) => value !== "haihq")
+    .map(([value, label]) => ({ label, key: "project", value })),
+];
+---
+
+<Base
+  title="Publications"
+  description="Articles, announcements, and papers from HAIHQ and its projects."
+  path="/publications"
+>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">HAIHQ / Publications</p>
+          <h1>Articles, announcements, and papers.</h1>
+          <a class="text-action" href="/publications/rss.xml">
+            RSS feed
+          </a>
+        </div>
+        <Mark class="hero-mark" />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="list-heading">
+      <div class="wrap stack">
+        <h2 id="list-heading" class="sr-only">
+          All publications
+        </h2>
+        <div class="filters" role="group" aria-label="Filter" hidden>
+          {filters.map((filter) => (
+            <button
+              type="button"
+              data-key={filter.key}
+              data-value={filter.value}
+              aria-pressed={filter.key === "" ? "true" : "false"}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <PublicationList entries={entries} />
+        <p class="entries-empty" hidden>
+          Nothing here yet.
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const group = document.querySelector<HTMLElement>(".filters");
+  const items = document.querySelectorAll<HTMLElement>(".entries > li");
+  const empty = document.querySelector<HTMLElement>(".entries-empty");
+
+  function apply(key: string, value: string) {
+    let shown = 0;
+    items.forEach((item) => {
+      const match = !key || item.dataset[key] === value;
+      item.hidden = !match;
+      if (match) shown += 1;
+    });
+    if (empty) empty.hidden = shown > 0;
+    group?.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
+      const active =
+        button.dataset.key === key && button.dataset.value === value;
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  if (group) {
+    group.hidden = false;
+    const params = new URLSearchParams(location.search);
+    const key = params.has("type")
+      ? "type"
+      : params.has("project")
+        ? "project"
+        : "";
+    apply(key, key ? (params.get(key) ?? "") : "");
+
+    group.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("button");
+      if (!button) return;
+      const key = button.dataset.key ?? "";
+      const value = button.dataset.value ?? "";
+      apply(key, value);
+      const url = new URL(location.href);
+      url.search = key ? `?${key}=${value}` : "";
+      history.replaceState(null, "", url);
+    });
+  }
+</script>

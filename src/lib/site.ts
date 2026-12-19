@@ -19,6 +19,7 @@ type NavItem = { href: string; label: string; external?: boolean };
 
 export const nav: readonly NavItem[] = [
   { href: "/about", label: "About" },
+  { href: "/publications", label: "Publications" },
   { href: refhirUrl, label: "ReFHIR", external: true },
   { href: "/get-involved", label: "Get Involved" },
 ];
@@ -27,4 +28,5 @@ export const publicRoutes = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/get-involved", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/publications", changeFrequency: "weekly", priority: 0.8 },
 ] as const;

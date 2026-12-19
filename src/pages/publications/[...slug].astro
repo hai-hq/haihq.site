@@ -1,0 +1,129 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import { projects, publicationTypes } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+import {
+  formatDate,
+  getPublications,
+  isoDate,
+  publicationPath,
+  type Publication,
+} from "../../lib/publications";
+import { siteName, siteUrl } from "../../lib/site";
+
+export const getStaticPaths = (async () => {
+  const entries = await getPublications();
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Publication;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = publicationPath(entry);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": data.type === "paper" ? "ScholarlyArticle" : "Article",
+  headline: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updated ?? data.date).toISOString(),
+  author: data.authors.map((name) => ({ "@type": "Person", name })),
+  publisher: { "@type": "Organization", name: siteName, url: siteUrl },
+  mainEntityOfPage: `${siteUrl}${path}`,
+};
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  path={path}
+  ogType="article"
+  publishedTime={data.date}
+  noindex={data.draft}
+  jsonLd={jsonLd}
+>
+  <main>
+    <article class="post">
+      <header class="hero">
+        <div class="wrap post-head">
+          <p class="kicker">
+            <a href={`/publications?type=${data.type}`}>
+              {publicationTypes[data.type]}
+            </a>
+            {data.project !== "haihq" && (
+              <>
+                {" / "}
+                <a href={`/publications?project=${data.project}`}>
+                  {projects[data.project]}
+                </a>
+              </>
+            )}
+            {data.draft && " / Draft"}
+          </p>
+          <h1>{data.title}</h1>
+          <p class="lede">{data.description}</p>
+          <p class="post-byline">
+            <span>{data.authors.join(", ")}</span>
+            <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+            {data.updated && (
+              <span>
+                Updated{" "}
+                <time datetime={isoDate(data.updated)}>
+                  {formatDate(data.updated)}
+                </time>
+              </span>
+            )}
+          </p>
+          {(data.url || data.pdf) && (
+            <div class="actions">
+              {data.pdf && (
+                <a class="btn btn-primary" href={data.pdf}>
+                  Download PDF
+                </a>
+              )}
+              {data.url && (
+                <a
+                  class="btn"
+                  href={data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the full text
+                  <span class="ext" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="wrap">
+          <div class="post-body">
+            <Content />
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <section class="section" aria-label="More">
+      <div class="wrap">
+        <a class="text-action" href="/publications">
+          All publications →
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>

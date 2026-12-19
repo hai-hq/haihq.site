@@ -14,6 +14,8 @@ HAIHQ researches technical problems in Health AI, builds systems to investigate 
 - About: https://haihq.org/about
 - ReFHIR: https://refhir.haihq.org
 - Get involved: https://haihq.org/get-involved
+- Publications: https://haihq.org/publications
+- Publications feed (RSS): https://haihq.org/publications/rss.xml
 
 ## ReFHIR
 

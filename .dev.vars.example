@@ -1,0 +1,7 @@
+# Settings for the join form function with `wrangler pages dev`.
+# Copy to .dev.vars. Do not commit .dev.vars.
+ZEPTOMAIL_TOKEN=
+JOIN_EMAIL_TO=contact@haihq.org
+JOIN_EMAIL_FROM=website@haihq.org
+# Only for ZeptoMail accounts outside the US region, for example https://api.zeptomail.eu/v1.1/email
+ZEPTOMAIL_API_URL=
