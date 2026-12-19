@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
+import { getPublications, publicationPath } from "../lib/publications";
 import { publicRoutes, siteUrl } from "../lib/site";
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
   const lastmod = new Date().toISOString();
   const urls = publicRoutes
     .map((route) => {
@@ -14,6 +15,16 @@ export const GET: APIRoute = () => {
     <priority>${route.priority}</priority>
   </url>`;
     })
+    .concat(
+      (await getPublications()).map(
+        (entry) => `  <url>
+    <loc>${siteUrl}${publicationPath(entry)}</loc>
+    <lastmod>${(entry.data.updated ?? entry.data.date).toISOString()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`,
+      ),
+    )
     .join("\n");
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

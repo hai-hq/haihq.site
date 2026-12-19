@@ -1,0 +1,332 @@
+---
+import { contactEmail, contactUrl } from "../lib/site";
+
+interface Props {
+  areas: readonly string[];
+  partners: readonly string[];
+  support: readonly string[];
+}
+
+const { areas, partners, support } = Astro.props;
+
+const intents = [
+  { value: "contribute", label: "Contribute", hint: "As a person" },
+  { value: "collaborate", label: "Collaborate", hint: "As an organization" },
+  { value: "sponsor", label: "Sponsor", hint: "As an organization" },
+];
+
+const roles = [
+  "Engineer",
+  "Researcher",
+  "Clinician",
+  "Designer",
+  "Technical writer",
+  "Student",
+  "Other",
+];
+
+const times = [
+  "Less than 2 hours a week",
+  "2–5 hours a week",
+  "5–10 hours a week",
+  "More than 10 hours a week",
+];
+---
+
+<form
+  class="join-form"
+  data-join-form
+  action="/api/join"
+  method="post"
+  novalidate
+>
+  <fieldset class="join-intent">
+    <legend>I want to</legend>
+    <div class="choices">
+      {intents.map((intent, index) => (
+        <label class="choice">
+          <input
+            type="radio"
+            name="intent"
+            value={intent.value}
+            checked={index === 0}
+            required
+          />
+          <span>
+            <strong>{intent.label}</strong>
+            {intent.hint}
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="join-name">Name</label>
+      <input
+        id="join-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+      />
+      <p class="field-error" data-error-for="name" hidden>
+        Enter your name.
+      </p>
+    </div>
+    <div class="field">
+      <label for="join-email">Email</label>
+      <input
+        id="join-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+      />
+      <p class="field-error" data-error-for="email" hidden>
+        Enter a valid email address.
+      </p>
+    </div>
+  </div>
+
+  <div class="join-group" data-show="contribute">
+    <div class="field-row">
+      <div class="field">
+        <label for="join-role">Role</label>
+        <select id="join-role" name="role">
+          <option value="">Select a role</option>
+          {roles.map((role) => (
+            <option>{role}</option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="join-time">Time</label>
+        <select id="join-time" name="time">
+          <option value="">Select your time</option>
+          {times.map((time) => (
+            <option>{time}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+    <fieldset class="field">
+      <legend>Areas</legend>
+      <div class="checks">
+        {areas.map((area) => (
+          <label class="check">
+            <input type="checkbox" name="areas" value={area} />
+            <span>{area}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="join-links">Links</label>
+      <input
+        id="join-links"
+        name="links"
+        type="text"
+        placeholder="GitHub, LinkedIn, Google Scholar, or a portfolio"
+      />
+    </div>
+  </div>
+
+  <div class="join-group" data-show="collaborate sponsor" hidden>
+    <div class="field-row">
+      <div class="field">
+        <label for="join-org">Organization</label>
+        <input
+          id="join-org"
+          name="org"
+          type="text"
+          autocomplete="organization"
+        />
+        <p class="field-error" data-error-for="org" hidden>
+          Enter your organization.
+        </p>
+      </div>
+      <div class="field" data-show="collaborate">
+        <label for="join-org-type">Organization type</label>
+        <select id="join-org-type" name="orgType">
+          <option value="">Select a type</option>
+          {partners.map((partner) => (
+            <option>{partner}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+    <fieldset class="field" data-show="sponsor" hidden>
+      <legend>Support</legend>
+      <div class="checks">
+        {support.map((item) => (
+          <label class="check">
+            <input type="checkbox" name="support" value={item} />
+            <span>{item}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="field">
+    <label for="join-message">What do you want to work on?</label>
+    <textarea id="join-message" name="message" rows="5" required></textarea>
+    <p class="field-error" data-error-for="message" hidden>
+      Tell us what you want to work on.
+    </p>
+  </div>
+
+  <div class="join-trap" aria-hidden="true">
+    <label for="join-website">Website</label>
+    <input
+      id="join-website"
+      name="website"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+    />
+  </div>
+
+  <div class="field">
+    <label class="check">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>HAIHQ can keep these details and email me about this request.</span>
+    </label>
+    <p class="field-error" data-error-for="consent" hidden>
+      Select this box to send the form.
+    </p>
+  </div>
+
+  <div class="join-submit">
+    <button class="btn btn-primary" type="submit">
+      Send
+    </button>
+    <p class="join-status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<div class="join-done" data-join-done tabindex="-1" hidden>
+  <p class="why-close">Thank you. We reply by email.</p>
+</div>
+
+<template data-join-failed>
+  The form did not send. Email <a href={contactUrl}>{contactEmail}</a> instead.
+</template>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-join-form]");
+  const done = document.querySelector<HTMLElement>("[data-join-done]");
+  const failed =
+    document.querySelector<HTMLTemplateElement>("[data-join-failed]");
+
+  if (form && done && failed) {
+    const status = form.querySelector<HTMLElement>(".join-status")!;
+    const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+    const intentValue = () =>
+      (form.elements.namedItem("intent") as RadioNodeList).value;
+
+    const showFor = (intent: string) => {
+      form.querySelectorAll<HTMLElement>("[data-show]").forEach((el) => {
+        const show = (el.dataset.show ?? "").split(" ").includes(intent);
+        el.hidden = !show;
+        el.querySelectorAll<HTMLInputElement>("input, select").forEach(
+          (input) => {
+            input.disabled = !show;
+          },
+        );
+      });
+    };
+
+    const setError = (name: string, show: boolean) => {
+      const error = form.querySelector<HTMLElement>(
+        `[data-error-for="${name}"]`,
+      );
+      const input = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
+      if (error) error.hidden = !show;
+      input?.setAttribute("aria-invalid", String(show));
+      if (error && input) {
+        error.id = `join-error-${name}`;
+        if (show) input.setAttribute("aria-describedby", error.id);
+        else input.removeAttribute("aria-describedby");
+      }
+    };
+
+    const field = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement | null;
+
+    const validate = () => {
+      const intent = intentValue();
+      const checks: [string, boolean][] = [
+        ["name", !!field("name")?.value.trim()],
+        [
+          "email",
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field("email")?.value ?? ""),
+        ],
+        ["org", intent === "contribute" || !!field("org")?.value.trim()],
+        ["message", !!field("message")?.value.trim()],
+        ["consent", !!field("consent")?.checked],
+      ];
+      let firstInvalid: string | null = null;
+      for (const [name, ok] of checks) {
+        setError(name, !ok);
+        if (!ok && !firstInvalid) firstInvalid = name;
+      }
+      if (firstInvalid) field(firstInvalid)?.focus();
+      return !firstInvalid;
+    };
+
+    showFor(intentValue());
+    form.addEventListener("change", (event) => {
+      const target = event.target as HTMLInputElement;
+      if (target.name === "intent") showFor(target.value);
+    });
+
+    const params = new URLSearchParams(location.search);
+    const linked = params.get("intent");
+    if (linked) {
+      const radio = form.querySelector<HTMLInputElement>(
+        `input[name="intent"][value="${CSS.escape(linked)}"]`,
+      );
+      if (radio) {
+        radio.checked = true;
+        showFor(linked);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "";
+      if (!validate()) return;
+
+      const data: Record<string, string | string[]> = {};
+      new FormData(form).forEach((value, key) => {
+        if (typeof value !== "string") return;
+        const existing = data[key];
+        if (key === "areas" || key === "support") {
+          data[key] = [...((existing as string[]) ?? []), value];
+        } else {
+          data[key] = value;
+        }
+      });
+
+      submit.disabled = true;
+      status.textContent = "Sending…";
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        status.replaceChildren(failed.content.cloneNode(true));
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

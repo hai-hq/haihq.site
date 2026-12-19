@@ -11,6 +11,9 @@ interface Props {
   path: string;
   absoluteTitle?: boolean;
   noindex?: boolean;
+  ogType?: "website" | "article";
+  publishedTime?: Date;
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -19,6 +22,9 @@ const {
   path,
   absoluteTitle = false,
   noindex = false,
+  ogType = "website",
+  publishedTime,
+  jsonLd: pageJsonLd,
 } = Astro.props;
 const resolvedTitle = fullTitle(title, absoluteTitle);
 const canonical = new URL(path, siteUrl).href;
@@ -27,7 +33,11 @@ const imageAlt = `${siteName} / ${siteTagline}`;
 const robots = noindex
   ? "noindex, follow"
   : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
-const jsonLd = JSON.stringify([organizationJsonLd, websiteJsonLd]);
+const jsonLd = JSON.stringify(
+  pageJsonLd
+    ? [organizationJsonLd, websiteJsonLd, pageJsonLd]
+    : [organizationJsonLd, websiteJsonLd],
+);
 ---
 
 <!doctype html>
@@ -43,7 +53,13 @@ const jsonLd = JSON.stringify([organizationJsonLd, websiteJsonLd]);
     <meta name="application-name" content={siteName} />
     <meta name="author" content={siteName} />
     <meta name="robots" content={robots} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    {publishedTime && (
+      <meta
+        property="article:published_time"
+        content={publishedTime.toISOString()}
+      />
+    )}
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={resolvedTitle} />
@@ -67,6 +83,12 @@ const jsonLd = JSON.stringify([organizationJsonLd, websiteJsonLd]);
       type="text/plain"
       href="/llms.txt"
       title="LLM site summary"
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      href="/publications/rss.xml"
+      title="HAIHQ publications"
     />
     <script type="application/ld+json" set:html={jsonLd} />
   </head>

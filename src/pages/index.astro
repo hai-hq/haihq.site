@@ -1,6 +1,7 @@
 ---
 import Chain from "../components/Chain.astro";
 import Mark from "../components/Mark.astro";
+import PublicationList from "../components/PublicationList.astro";
 import Base from "../layouts/Base.astro";
 import {
   defaultDescription,
@@ -10,6 +11,9 @@ import {
   refhirUrl,
   siteTagline,
 } from "../lib/site";
+import { getPublications } from "../lib/publications";
+
+const latest = (await getPublications()).slice(0, 3);
 
 const work = [
   {
@@ -183,18 +187,37 @@ const method = [
       </div>
     </section>
 
-    <section class="section" aria-labelledby="involved-heading">
+    {latest.length > 0 && (
+      <section class="section" aria-labelledby="latest-heading">
+        <div class="wrap stack">
+          <p class="kicker">Publications</p>
+          <h2 id="latest-heading">Latest from HAIHQ</h2>
+          <PublicationList entries={latest} />
+          <a class="text-action" href="/publications">
+            All publications →
+          </a>
+        </div>
+      </section>
+    )}
+
+    <section class="band" aria-labelledby="involved-heading">
       <div class="wrap stack">
-        <h2 id="involved-heading">Get Involved</h2>
+        <p class="kicker">Call for collaborators</p>
+        <h2 id="involved-heading">Help build open Health AI.</h2>
         <p>
           HAIHQ works with researchers, engineers, clinicians, healthcare
           organizations, universities and supporters interested in advancing
           open Health AI.
         </p>
         <p class="modes">Contribute · Collaborate · Sponsor</p>
-        <a class="text-action" href="/get-involved">
-          Get involved →
-        </a>
+        <div class="actions">
+          <a class="btn btn-primary" href="/get-involved#join">
+            Apply to join
+          </a>
+          <a class="btn" href="/publications/call-for-collaborators">
+            Read the call
+          </a>
+        </div>
       </div>
     </section>
   </main>

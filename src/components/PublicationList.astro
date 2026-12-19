@@ -1,0 +1,37 @@
+---
+import { projects, publicationTypes } from "../content.config";
+import {
+  formatDate,
+  isoDate,
+  publicationPath,
+  type Publication,
+} from "../lib/publications";
+
+interface Props {
+  entries: Publication[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol class="entries">
+  {entries.map((entry) => (
+    <li data-type={entry.data.type} data-project={entry.data.project}>
+      <p class="entry-meta">
+        <time datetime={isoDate(entry.data.date)}>
+          {formatDate(entry.data.date)}
+        </time>
+        <span>{publicationTypes[entry.data.type]}</span>
+        {entry.data.project !== "haihq" && (
+          <span class="entry-project">{projects[entry.data.project]}</span>
+        )}
+      </p>
+      <div class="entry-body">
+        <h3>
+          <a href={publicationPath(entry)}>{entry.data.title}</a>
+        </h3>
+        <p>{entry.data.description}</p>
+      </div>
+    </li>
+  ))}
+</ol>

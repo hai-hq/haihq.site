@@ -1,4 +1,5 @@
 ---
+import JoinForm from "../components/JoinForm.astro";
 import Mark from "../components/Mark.astro";
 import Base from "../layouts/Base.astro";
 import { contactEmail, contactUrl, githubUrl } from "../lib/site";
@@ -49,6 +50,11 @@ const support = [
             HAIHQ works with people and organizations interested in advancing
             open research and infrastructure for Health AI.
           </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#join">
+              Apply to join
+            </a>
+          </div>
         </div>
         <Mark class="hero-mark" />
       </div>
@@ -77,18 +83,23 @@ const support = [
             ))}
           </ul>
         </div>
-        <a
-          class="text-action"
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View open projects
-          <span class="ext" aria-hidden="true">
-            ↗
-          </span>
-          <span class="sr-only"> (opens in a new tab)</span>
-        </a>
+        <div class="actions">
+          <a class="btn btn-primary" href="?intent=contribute#join">
+            Apply to contribute
+          </a>
+          <a
+            class="btn"
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View open projects
+            <span class="ext" aria-hidden="true">
+              ↗
+            </span>
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -110,7 +121,7 @@ const support = [
           system evaluation, healthcare-domain expertise or shared research
           questions.
         </p>
-        <a class="text-action" href={contactUrl}>
+        <a class="text-action" href="?intent=collaborate#join">
           Partner with HAIHQ →
         </a>
       </div>
@@ -136,9 +147,19 @@ const support = [
             ))}
           </ul>
         </div>
-        <a class="text-action" href={contactUrl}>
+        <a class="text-action" href="?intent=sponsor#join">
           Sponsor HAIHQ →
         </a>
+      </div>
+    </section>
+
+    <section class="section" id="join" aria-labelledby="join-heading">
+      <div class="wrap join-grid">
+        <div class="join-head">
+          <p class="kicker">Call for collaborators</p>
+          <h2 id="join-heading">Apply to join HAIHQ.</h2>
+        </div>
+        <JoinForm areas={contribute} partners={partners} support={support} />
       </div>
     </section>
 
