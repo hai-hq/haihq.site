@@ -37,16 +37,16 @@ draft: true # optional: shows in `pnpm dev` only
 
 ## Get Involved form
 
-The form on `/get-involved#join` posts to `/api/join`. This is a Cloudflare Pages Function in [functions/api/join.ts](functions/api/join.ts). The function emails each submission to HAIHQ through ZeptoMail. The email has the sender as its reply-to address, so you can reply from your inbox.
+The form on `/get-involved#join` posts to `/api/join`. This is a Cloudflare Pages Function in [functions/api/join.ts](functions/api/join.ts). The function emails each submission to HAIHQ through Zoho CPaaS. The email has the sender as its reply-to address, so you can reply from your inbox.
 
-To set up the form, set these variables in Cloudflare Pages, in **Settings > Variables and secrets**:
+To set up the form, add the `ZOHO_CPAAS_API_KEY` secret in Cloudflare Pages, in **Settings > Variables and secrets**. The other variables are optional:
 
-| Name                | Value                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| `ZEPTOMAIL_TOKEN`   | The ZeptoMail Send Mail token. Add it as a secret.                                                      |
-| `JOIN_EMAIL_TO`     | The inbox for submissions, for example `contact@haihq.org`. Separate more than one address with commas. |
-| `JOIN_EMAIL_FROM`   | The sender address, for example `website@haihq.org`. Its domain must be verified in ZeptoMail.          |
-| `ZEPTOMAIL_API_URL` | Optional. Set it only for a ZeptoMail account outside the US region.                                    |
+| Name                 | Value                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ZOHO_CPAAS_API_KEY` | Required. The email API key of the Zoho CPaaS agent. Add it as a secret.                                     |
+| `JOIN_EMAIL_TO`      | Optional. The inbox for submissions. The default is `contact@haihq.org`. Separate addresses with commas.     |
+| `JOIN_EMAIL_FROM`    | Optional. The sender address. The default is `website@haihq.org`. Its domain must be verified in Zoho CPaaS. |
+| `ZOHO_CPAAS_API_URL` | Optional. The default is `https://cpaas.zoho.com/v1.1/email`.                                                |
 
 The function is not part of `pnpm dev`. To test it with real email, copy `.dev.vars.example` to `.dev.vars`, fill it in, run `pnpm build`, and then run `npx wrangler pages dev dist`.
 

@@ -1,12 +1,17 @@
 // Cloudflare Pages Function: POST /api/join
-// Emails each Get Involved form submission to HAIHQ through ZeptoMail.
-// Settings are listed in README.md.
+// Emails each Get Involved form submission to HAIHQ through Zoho CPaaS.
+//
+// Set in Cloudflare Pages → Settings → Variables and secrets:
+//   ZOHO_CPAAS_API_KEY  Required secret. Email API key of the Zoho CPaaS agent.
+//   JOIN_EMAIL_TO       Optional. Inboxes, comma-separated. Default: contact@haihq.org
+//   JOIN_EMAIL_FROM     Optional. Sender on a verified domain. Default: website@haihq.org
+//   ZOHO_CPAAS_API_URL  Optional. Default: https://cpaas.zoho.com/v1.1/email
 
 interface Env {
-  ZEPTOMAIL_TOKEN?: string;
+  ZOHO_CPAAS_API_KEY?: string;
   JOIN_EMAIL_TO?: string;
   JOIN_EMAIL_FROM?: string;
-  ZEPTOMAIL_API_URL?: string;
+  ZOHO_CPAAS_API_URL?: string;
 }
 
 interface Context {
@@ -36,15 +41,17 @@ const LABELS: [string, string][] = [
 ];
 
 const MAX_FIELD_LENGTH = 2000;
-const DEFAULT_API_URL = "https://api.zeptomail.com/v1.1/email";
+const DEFAULT_API_URL = "https://cpaas.zoho.com/v1.1/email";
+const DEFAULT_EMAIL_TO = "contact@haihq.org";
+const DEFAULT_EMAIL_FROM = "website@haihq.org";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function onRequestPost({
   request,
   env,
 }: Context): Promise<Response> {
-  if (!env.ZEPTOMAIL_TOKEN || !env.JOIN_EMAIL_TO || !env.JOIN_EMAIL_FROM) {
-    console.error("join: ZeptoMail settings are missing");
+  if (!env.ZOHO_CPAAS_API_KEY?.trim()) {
+    console.error("join: ZOHO_CPAAS_API_KEY is missing");
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
@@ -78,19 +85,19 @@ export async function onRequestPost({
   const problem = validate(submission);
   if (problem) return json({ ok: false, error: problem }, 400);
 
-  const res = await fetch(env.ZEPTOMAIL_API_URL || DEFAULT_API_URL, {
+  const res = await fetch(env.ZOHO_CPAAS_API_URL?.trim() || DEFAULT_API_URL, {
     method: "POST",
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      Authorization: authHeader(env.ZEPTOMAIL_TOKEN),
+      Authorization: authHeader(env.ZOHO_CPAAS_API_KEY),
     },
     body: JSON.stringify(buildEmail(submission, env)),
   });
 
   if (!res.ok) {
     // Log the status only: the body can echo personal details.
-    console.error(`join: ZeptoMail returned ${res.status}`);
+    console.error(`join: Zoho CPaaS returned ${res.status}`);
     return json({ ok: false, error: "send_failed" }, 502);
   }
 
@@ -140,8 +147,11 @@ export function buildEmail(submission: Submission, env: Env) {
 </div>`;
 
   return {
-    from: { address: env.JOIN_EMAIL_FROM, name: "HAIHQ website" },
-    to: (env.JOIN_EMAIL_TO ?? "")
+    from: {
+      address: env.JOIN_EMAIL_FROM?.trim() || DEFAULT_EMAIL_FROM,
+      name: "HAIHQ website",
+    },
+    to: (env.JOIN_EMAIL_TO?.trim() || DEFAULT_EMAIL_TO)
       .split(",")
       .map((address) => address.trim())
       .filter(Boolean)
@@ -153,6 +163,7 @@ export function buildEmail(submission: Submission, env: Env) {
   };
 }
 
+// Zoho shows the key with its "Zoho-enczapikey" prefix. Accept it with or without.
 function authHeader(token: string) {
   const trimmed = token.trim();
   return trimmed.startsWith("Zoho-enczapikey")
