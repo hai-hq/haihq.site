@@ -1,7 +1,14 @@
 # Settings for the join form function with `wrangler pages dev`.
 # Copy to .dev.vars. Do not commit .dev.vars.
-ZEPTOMAIL_TOKEN=
-JOIN_EMAIL_TO=contact@haihq.org
-JOIN_EMAIL_FROM=website@haihq.org
-# Only for ZeptoMail accounts outside the US region, for example https://api.zeptomail.eu/v1.1/email
-ZEPTOMAIL_API_URL=
+# In production, set the same names in Cloudflare Pages > Settings > Variables and secrets.
+
+# Required secret: the email API key of the Zoho CPaaS agent.
+ZOHO_CPAAS_API_KEY=
+
+# Optional. Leave empty to use the defaults.
+# JOIN_EMAIL_TO defaults to contact@haihq.org. Separate more than one inbox with commas.
+JOIN_EMAIL_TO=
+# JOIN_EMAIL_FROM defaults to website@haihq.org. Its domain must be verified in Zoho CPaaS.
+JOIN_EMAIL_FROM=
+# ZOHO_CPAAS_API_URL defaults to https://cpaas.zoho.com/v1.1/email.
+ZOHO_CPAAS_API_URL=

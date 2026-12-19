@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { onRequestPost } from "./join.ts";
 
 const env = {
-  ZEPTOMAIL_TOKEN: "test-token",
+  ZOHO_CPAAS_API_KEY: "test-token",
   JOIN_EMAIL_TO: "contact@example.org, team@example.org",
   JOIN_EMAIL_FROM: "website@example.org",
 };
@@ -32,15 +32,15 @@ const post = (body, envOverride = env) =>
   });
 
 let calls;
-let zeptoStatus;
+let sendStatus;
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
   calls = [];
-  zeptoStatus = 201;
+  sendStatus = 201;
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
-    return new Response("{}", { status: zeptoStatus });
+    return new Response("{}", { status: sendStatus });
   };
 });
 
@@ -48,13 +48,13 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-test("emails a contributor through ZeptoMail", async () => {
+test("emails a contributor through Zoho CPaaS", async () => {
   const res = await post(contributor);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true });
 
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://api.zeptomail.com/v1.1/email");
+  assert.equal(calls[0].url, "https://cpaas.zoho.com/v1.1/email");
   assert.equal(
     calls[0].init.headers.Authorization,
     "Zoho-enczapikey test-token",
@@ -119,15 +119,36 @@ test("drops bot submissions that fill the honeypot", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("reports a ZeptoMail failure", async () => {
-  zeptoStatus = 401;
+test("reports a Zoho CPaaS failure", async () => {
+  sendStatus = 401;
   const res = await post(contributor);
   assert.equal(res.status, 502);
   assert.deepEqual(await res.json(), { ok: false, error: "send_failed" });
 });
 
-test("refuses to run without its settings", async () => {
-  const res = await post(contributor, { JOIN_EMAIL_TO: "contact@example.org" });
-  assert.equal(res.status, 503);
+test("uses the default addresses and API URL", async () => {
+  const res = await post(contributor, {
+    ZOHO_CPAAS_API_KEY: "Zoho-enczapikey test-token",
+    JOIN_EMAIL_TO: " ",
+  });
+  assert.equal(res.status, 200);
+  assert.equal(calls[0].url, "https://cpaas.zoho.com/v1.1/email");
+  assert.equal(
+    calls[0].init.headers.Authorization,
+    "Zoho-enczapikey test-token",
+  );
+  const email = JSON.parse(calls[0].init.body);
+  assert.equal(email.from.address, "website@haihq.org");
+  assert.deepEqual(
+    email.to.map((t) => t.email_address.address),
+    ["contact@haihq.org"],
+  );
+});
+
+test("refuses to run without the API key", async () => {
+  for (const envOverride of [{}, { ZOHO_CPAAS_API_KEY: " " }]) {
+    const res = await post(contributor, envOverride);
+    assert.equal(res.status, 503);
+  }
   assert.equal(calls.length, 0);
 });
