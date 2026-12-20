@@ -3,12 +3,14 @@
 //
 // Set in Cloudflare Pages → Settings → Variables and secrets:
 //   ZOHO_CPAAS_API_KEY  Required secret. Email API key of the Zoho CPaaS agent.
+//   TURNSTILE_SECRET_KEY Required secret. Secret key of the Turnstile widget.
 //   JOIN_EMAIL_TO       Optional. Inboxes, comma-separated. Default: contact@haihq.org
 //   JOIN_EMAIL_FROM     Optional. Sender on a verified domain. Default: website@haihq.org
 //   ZOHO_CPAAS_API_URL  Optional. Default: https://cpaas.zoho.com/v1.1/email
 
 interface Env {
   ZOHO_CPAAS_API_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
   JOIN_EMAIL_TO?: string;
   JOIN_EMAIL_FROM?: string;
   ZOHO_CPAAS_API_URL?: string;
@@ -41,6 +43,9 @@ const LABELS: [string, string][] = [
 ];
 
 const MAX_FIELD_LENGTH = 2000;
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_FIELD = "cf-turnstile-response";
 const DEFAULT_API_URL = "https://cpaas.zoho.com/v1.1/email";
 const DEFAULT_EMAIL_TO = "contact@haihq.org";
 const DEFAULT_EMAIL_FROM = "website@haihq.org";
@@ -50,8 +55,12 @@ export async function onRequestPost({
   request,
   env,
 }: Context): Promise<Response> {
-  if (!env.ZOHO_CPAAS_API_KEY?.trim()) {
-    console.error("join: ZOHO_CPAAS_API_KEY is missing");
+  const apiKey = env.ZOHO_CPAAS_API_KEY?.trim();
+  const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim();
+  if (!apiKey || !turnstileSecret) {
+    console.error(
+      `join: ${apiKey ? "TURNSTILE_SECRET_KEY" : "ZOHO_CPAAS_API_KEY"} is missing`,
+    );
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
@@ -65,8 +74,14 @@ export async function onRequestPost({
     return json({ ok: false, error: "bad_request" }, 400);
   }
 
+  // Read the token before the length limit: Turnstile tokens can be 2048 characters.
+  const { [TURNSTILE_FIELD]: token, ...fields } = body as Record<
+    string,
+    unknown
+  >;
+
   const submission: Submission = {};
-  for (const [key, value] of Object.entries(body)) {
+  for (const [key, value] of Object.entries(fields)) {
     if (typeof value === "string") {
       submission[key] = value.trim().slice(0, MAX_FIELD_LENGTH);
     } else if (Array.isArray(value)) {
@@ -85,12 +100,19 @@ export async function onRequestPost({
   const problem = validate(submission);
   if (problem) return json({ ok: false, error: problem }, 400);
 
+  const human = await verifyTurnstile(
+    typeof token === "string" ? token : "",
+    turnstileSecret,
+    request.headers.get("CF-Connecting-IP"),
+  );
+  if (!human) return json({ ok: false, error: "turnstile" }, 403);
+
   const res = await fetch(env.ZOHO_CPAAS_API_URL?.trim() || DEFAULT_API_URL, {
     method: "POST",
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      Authorization: authHeader(env.ZOHO_CPAAS_API_KEY),
+      Authorization: authHeader(apiKey),
     },
     body: JSON.stringify(buildEmail(submission, env)),
   });
@@ -161,6 +183,41 @@ export function buildEmail(submission: Submission, env: Env) {
     htmlbody,
     textbody,
   };
+}
+
+export async function verifyTurnstile(
+  token: string,
+  secret: string,
+  ip: string | null,
+): Promise<boolean> {
+  if (!token) return false;
+  const form = new FormData();
+  form.append("secret", secret);
+  form.append("response", token);
+  if (ip) form.append("remoteip", ip);
+  try {
+    const res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) {
+      console.error(`join: Turnstile returned ${res.status}`);
+      return false;
+    }
+    const outcome = (await res.json()) as {
+      success?: boolean;
+      "error-codes"?: string[];
+    };
+    if (!outcome.success) {
+      console.warn(
+        `join: Turnstile rejected the token: ${outcome["error-codes"]?.join(", ") ?? "unknown"}`,
+      );
+    }
+    return outcome.success === true;
+  } catch (error) {
+    console.error("join: Turnstile check failed", error);
+    return false;
+  }
 }
 
 // Zoho shows the key with its "Zoho-enczapikey" prefix. Accept it with or without.

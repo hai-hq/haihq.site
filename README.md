@@ -39,14 +39,25 @@ draft: true # optional: shows in `pnpm dev` only
 
 The form on `/get-involved#join` posts to `/api/join`. This is a Cloudflare Pages Function in [functions/api/join.ts](functions/api/join.ts). The function emails each submission to HAIHQ through Zoho CPaaS. The email has the sender as its reply-to address, so you can reply from your inbox.
 
-To set up the form, add the `ZOHO_CPAAS_API_KEY` secret in Cloudflare Pages, in **Settings > Variables and secrets**. The other variables are optional:
+The form uses Cloudflare Turnstile to block bots. The function checks the Turnstile token before it sends an email.
 
-| Name                 | Value                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `ZOHO_CPAAS_API_KEY` | Required. The email API key of the Zoho CPaaS agent. Add it as a secret.                                     |
-| `JOIN_EMAIL_TO`      | Optional. The inbox for submissions. The default is `contact@haihq.org`. Separate addresses with commas.     |
-| `JOIN_EMAIL_FROM`    | Optional. The sender address. The default is `website@haihq.org`. Its domain must be verified in Zoho CPaaS. |
-| `ZOHO_CPAAS_API_URL` | Optional. The default is `https://cpaas.zoho.com/v1.1/email`.                                                |
+To set up the form:
+
+1. In the Cloudflare dashboard, open **Turnstile** and add a widget for `haihq.org`.
+2. In Cloudflare Pages, open **Settings > Variables and secrets**.
+3. Add the `PUBLIC_TURNSTILE_SITE_KEY` variable with the site key of the widget.
+4. Add the `TURNSTILE_SECRET_KEY` secret with the secret key of the widget.
+5. Add the `ZOHO_CPAAS_API_KEY` secret.
+6. Deploy the site again, so that the build uses the site key.
+
+| Name                        | Value                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Required at build time. The Turnstile site key. The default is a Cloudflare test key that passes all checks. |
+| `TURNSTILE_SECRET_KEY`      | Required. The Turnstile secret key. Add it as a secret.                                                      |
+| `ZOHO_CPAAS_API_KEY`        | Required. The email API key of the Zoho CPaaS agent. Add it as a secret.                                     |
+| `JOIN_EMAIL_TO`             | Optional. The inbox for submissions. The default is `contact@haihq.org`. Separate addresses with commas.     |
+| `JOIN_EMAIL_FROM`           | Optional. The sender address. The default is `website@haihq.org`. Its domain must be verified in Zoho CPaaS. |
+| `ZOHO_CPAAS_API_URL`        | Optional. The default is `https://cpaas.zoho.com/v1.1/email`.                                                |
 
 The function is not part of `pnpm dev`. To test it with real email, copy `.dev.vars.example` to `.dev.vars`, fill it in, run `pnpm build`, and then run `npx wrangler pages dev dist`.
 

@@ -1559,6 +1559,7 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+.join-form[hidden],
 .join-form [hidden] {
   display: none;
 }
