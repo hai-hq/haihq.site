@@ -5,6 +5,10 @@
 # Required secret: the email API key of the Zoho CPaaS agent.
 ZOHO_CPAAS_API_KEY=
 
+# Required secret: the Turnstile secret key.
+# This Cloudflare test key passes every check. It works with the test site key that the form uses by default.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
 # Optional. Leave empty to use the defaults.
 # JOIN_EMAIL_TO defaults to contact@haihq.org. Separate more than one inbox with commas.
 JOIN_EMAIL_TO=

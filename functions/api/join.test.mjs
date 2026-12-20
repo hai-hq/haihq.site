@@ -4,6 +4,7 @@ import { onRequestPost } from "./join.ts";
 
 const env = {
   ZOHO_CPAAS_API_KEY: "test-token",
+  TURNSTILE_SECRET_KEY: "turnstile-secret",
   JOIN_EMAIL_TO: "contact@example.org, team@example.org",
   JOIN_EMAIL_FROM: "website@example.org",
 };
@@ -19,26 +20,40 @@ const contributor = {
   message: "I want to help with ReFHIR.\nI know Rust.",
   consent: "yes",
   website: "",
+  "cf-turnstile-response": "turnstile-token",
 };
 
 const post = (body, envOverride = env) =>
   onRequestPost({
     request: new Request("https://haihq.test/api/join", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": "203.0.113.7",
+      },
       body: typeof body === "string" ? body : JSON.stringify(body),
     }),
     env: envOverride,
   });
 
+const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
 let calls;
+let checks;
 let sendStatus;
+let human;
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
   calls = [];
+  checks = [];
   sendStatus = 201;
+  human = true;
   globalThis.fetch = async (url, init) => {
+    if (String(url) === VERIFY_URL) {
+      checks.push(init.body);
+      return Response.json({ success: human });
+    }
     calls.push({ url: String(url), init });
     return new Response("{}", { status: sendStatus });
   };
@@ -77,6 +92,28 @@ test("emails a contributor through Zoho CPaaS", async () => {
   assert.match(email.htmlbody, /Ada &lt;b&gt;Test&lt;\/b&gt;/);
   assert.doesNotMatch(email.htmlbody, /<b>Test<\/b>/);
   assert.match(email.htmlbody, /ReFHIR\.<br>I know Rust\./);
+  assert.doesNotMatch(email.textbody, /turnstile-token/);
+});
+
+test("verifies the Turnstile token with the secret and visitor IP", async () => {
+  const token = "t".repeat(2048);
+  await post({ ...contributor, "cf-turnstile-response": token });
+  assert.equal(checks.length, 1);
+  assert.equal(checks[0].get("secret"), "turnstile-secret");
+  assert.equal(checks[0].get("response"), token);
+  assert.equal(checks[0].get("remoteip"), "203.0.113.7");
+});
+
+test("rejects a missing or failed Turnstile check without sending", async () => {
+  const res = await post({ ...contributor, "cf-turnstile-response": "" });
+  assert.equal(res.status, 403);
+  assert.deepEqual(await res.json(), { ok: false, error: "turnstile" });
+  assert.equal(checks.length, 0);
+
+  human = false;
+  assert.equal((await post(contributor)).status, 403);
+  assert.equal(checks.length, 1);
+  assert.equal(calls.length, 0);
 });
 
 test("emails a sponsor with organization details", async () => {
@@ -88,6 +125,7 @@ test("emails a sponsor with organization details", async () => {
     support: ["Cloud credits", "GPU compute"],
     message: "We can offer credits.",
     consent: "yes",
+    "cf-turnstile-response": "turnstile-token",
   });
   assert.equal(res.status, 200);
   const email = JSON.parse(calls[0].init.body);
@@ -129,6 +167,7 @@ test("reports a Zoho CPaaS failure", async () => {
 test("uses the default addresses and API URL", async () => {
   const res = await post(contributor, {
     ZOHO_CPAAS_API_KEY: "Zoho-enczapikey test-token",
+    TURNSTILE_SECRET_KEY: "turnstile-secret",
     JOIN_EMAIL_TO: " ",
   });
   assert.equal(res.status, 200);
@@ -145,10 +184,15 @@ test("uses the default addresses and API URL", async () => {
   );
 });
 
-test("refuses to run without the API key", async () => {
-  for (const envOverride of [{}, { ZOHO_CPAAS_API_KEY: " " }]) {
+test("refuses to run without the API key or Turnstile secret", async () => {
+  for (const envOverride of [
+    {},
+    { ...env, ZOHO_CPAAS_API_KEY: " " },
+    { ...env, TURNSTILE_SECRET_KEY: "" },
+  ]) {
     const res = await post(contributor, envOverride);
     assert.equal(res.status, 503);
   }
   assert.equal(calls.length, 0);
+  assert.equal(checks.length, 0);
 });

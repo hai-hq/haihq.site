@@ -9,6 +9,10 @@ interface Props {
 
 const { areas, partners, support } = Astro.props;
 
+// Cloudflare's test key passes every check. Set the real key at build time.
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+
 const intents = [
   { value: "contribute", label: "Contribute", hint: "As a person" },
   { value: "collaborate", label: "Collaborate", hint: "As an organization" },
@@ -199,6 +203,19 @@ const times = [
     </p>
   </div>
 
+  <div class="field">
+    <div
+      class="cf-turnstile"
+      data-sitekey={turnstileSiteKey}
+      data-action="join"
+      data-theme="light"
+      data-appearance="interaction-only"
+    ></div>
+    <p class="field-error" data-error-for="cf-turnstile-response" hidden>
+      Complete the security check.
+    </p>
+  </div>
+
   <div class="join-submit">
     <button class="btn btn-primary" type="submit">
       Send
@@ -215,7 +232,16 @@ const times = [
   The form did not send. Email <a href={contactUrl}>{contactEmail}</a> instead.
 </template>
 
+<script
+  is:inline
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer
+></script>
+
 <script>
+  type Turnstile = { reset: () => void };
+
   const form = document.querySelector<HTMLFormElement>("[data-join-form]");
   const done = document.querySelector<HTMLElement>("[data-join-done]");
   const failed =
@@ -267,6 +293,7 @@ const times = [
         ["org", intent === "contribute" || !!field("org")?.value.trim()],
         ["message", !!field("message")?.value.trim()],
         ["consent", !!field("consent")?.checked],
+        ["cf-turnstile-response", !!field("cf-turnstile-response")?.value],
       ];
       let firstInvalid: string | null = null;
       for (const [name, ok] of checks) {
@@ -326,6 +353,7 @@ const times = [
       } catch {
         status.replaceChildren(failed.content.cloneNode(true));
         submit.disabled = false;
+        (window as { turnstile?: Turnstile }).turnstile?.reset();
       }
     });
   }
