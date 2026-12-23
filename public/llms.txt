@@ -1,6 +1,6 @@
 # HAIHQ
 
-> HAIHQ is a nonprofit, open-source research organization building models, datasets, benchmarks, and tooling for Health AI.
+> HAIHQ is a nonprofit, open-source research organization working on models, datasets, benchmarks, tooling, and safety and alignment for Health AI.
 
 HAIHQ researches technical problems in Health AI, builds systems to investigate them, evaluates what works, and releases useful work openly.
 
