@@ -359,6 +359,25 @@ h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.cols.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .cols.cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cols.cols-5 article:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .cols.cols-5 article:nth-child(n + 4) {
+    border-top: 1px solid var(--stone);
+  }
+}
+
 .cols article {
   display: flex;
   flex-direction: column;
@@ -1173,6 +1192,7 @@ h3 {
 @media (max-width: 800px) {
   .cols,
   .cols.cols-4,
+  .cols.cols-5,
   .split-list,
   .versus,
   .versus-plain,

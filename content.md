@@ -17,7 +17,7 @@ GitHub
 
 # Open research and infrastructure for Health AI.
 
-HAIHQ is a nonprofit, open-source research organization building **models, datasets, benchmarks, and tooling for Health AI.**
+HAIHQ is a nonprofit, open-source research organization working on **models, datasets, benchmarks, tooling, and safety and alignment for Health AI.**
 
 We research technical problems, build systems to investigate them, evaluate what works, and make the resulting work open.
 
@@ -43,6 +43,10 @@ Evaluation systems for measuring capability, reliability, safety, robustness and
 ### Tooling
 
 Open infrastructure for building, testing and operating Health AI systems.
+
+### Safety and alignment
+
+How Health AI systems fail, and how to keep them inside clinical limits.
 
 ---
 

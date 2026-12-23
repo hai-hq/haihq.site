@@ -4,7 +4,7 @@ export const siteUrl = configuredSiteUrl.replace(/\/$/, "");
 export const siteName = "HAIHQ";
 export const siteTagline = "Open research and infrastructure for Health AI.";
 export const defaultDescription =
-  "HAIHQ is a nonprofit, open-source research organization building models, datasets, benchmarks, and tooling for Health AI.";
+  "HAIHQ is a nonprofit, open-source research organization working on models, datasets, benchmarks, tooling, and safety and alignment for Health AI.";
 
 export const githubUrl = "https://github.com/hai-hq";
 export const contactEmail = "contact@haihq.org";

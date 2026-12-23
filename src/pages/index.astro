@@ -38,6 +38,12 @@ const work = [
       "Open infrastructure for building, testing and operating Health AI systems.",
     ],
   },
+  {
+    title: "Safety and alignment",
+    body: [
+      "How Health AI systems fail, and how to keep them inside clinical limits.",
+    ],
+  },
 ];
 
 const method = [
@@ -68,9 +74,10 @@ const method = [
           <h1>Open research and infrastructure for Health AI.</h1>
           <div class="prose">
             <p class="lede">
-              HAIHQ is a nonprofit, open-source research organization building{" "}
+              HAIHQ is a nonprofit, open-source research organization working on{" "}
               <strong>
-                models, datasets, benchmarks, and tooling for Health AI.
+                models, datasets, benchmarks, tooling, and safety and alignment
+                for Health AI.
               </strong>
             </p>
             <p>
@@ -103,7 +110,7 @@ const method = [
     <section class="section" aria-labelledby="work-heading">
       <div class="wrap stack">
         <h2 id="work-heading">What We Work On</h2>
-        <div class="cols cols-4">
+        <div class="cols cols-5">
           {work.map((item) => (
             <article>
               <h3>{item.title}</h3>
