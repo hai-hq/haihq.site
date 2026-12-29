@@ -1,0 +1,187 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import { releaseKinds } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+import { formatDate, isoDate } from "../../lib/publications";
+import {
+  factLabels,
+  getReleases,
+  releaseLinks,
+  releasePath,
+  releaseTitle,
+  type Release,
+} from "../../lib/releases";
+import { siteName, siteUrl } from "../../lib/site";
+
+export const getStaticPaths = (async () => {
+  const entries = await getReleases();
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Release;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = releasePath(entry);
+const title = releaseTitle(entry);
+const links = releaseLinks(entry);
+const { contact, ...facts } = data.facts;
+const factKeys = Object.keys(factLabels).filter(
+  (key): key is keyof typeof facts => key !== "contact",
+);
+
+const schemaType = {
+  model: "CreativeWork",
+  benchmark: "Dataset",
+  dataset: "Dataset",
+  software: "SoftwareSourceCode",
+}[data.kind];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": schemaType,
+  name: data.name,
+  version: data.version,
+  description: data.summary,
+  datePublished: data.date.toISOString(),
+  license: data.facts.licence,
+  url: data.links.page ?? `${siteUrl}${path}`,
+  ...(data.links.code && { codeRepository: data.links.code }),
+  publisher: { "@type": "Organization", name: siteName, url: siteUrl },
+  mainEntityOfPage: `${siteUrl}${path}`,
+};
+---
+
+<Base
+  title={title}
+  description={data.summary}
+  path={path}
+  noindex={data.draft}
+  jsonLd={jsonLd}
+>
+  <main>
+    <article>
+      <header class="hero">
+        <div class="wrap post-head">
+          <p class="kicker">
+            <a href="/releases">Releases</a>
+            {" / "}
+            {releaseKinds[data.kind]}
+            {data.draft && " / Draft"}
+          </p>
+          <h1>{title}</h1>
+          <p class="lede">{data.summary}</p>
+          <p class="post-byline">
+            <span>
+              Released{" "}
+              <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+            </span>
+          </p>
+          {links.length > 0 && (
+            <div class="actions">
+              {links.map((link, index) => (
+                <a
+                  class:list={["btn", index === 0 && "btn-primary"]}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                  <span class="ext" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <section class="section" aria-labelledby="facts-heading">
+        <div class="wrap">
+          <div class="facts">
+            <h2 id="facts-heading" class="facts-title">
+              Facts label
+            </h2>
+            <dl>
+              {factKeys.map((key) => (
+                <div>
+                  <dt>{factLabels[key]}</dt>
+                  <dd>{facts[key]}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>{factLabels.contact}</dt>
+                <dd>
+                  {contact.map((item, index) => (
+                    <>
+                      {index > 0 && ", "}
+                      <a href={item.url}>{item.label}</a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {entry.body?.trim() && (
+        <section class="section" aria-labelledby="plain-heading">
+          <div class="wrap stack">
+            <h2 id="plain-heading">In plain language</h2>
+            <div class="post-body">
+              <Content />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {data.changes.length > 0 && (
+        <section class="section" aria-labelledby="changes-heading">
+          <div class="wrap stack">
+            <h2 id="changes-heading">Changes</h2>
+            <div class="post-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.changes.map((change) => (
+                    <tr>
+                      <td>
+                        <time datetime={isoDate(change.date)}>
+                          {isoDate(change.date)}
+                        </time>
+                      </td>
+                      <td>{change.change}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+    </article>
+
+    <section class="section" aria-label="More">
+      <div class="wrap">
+        <a class="text-action" href="/releases">
+          All releases →
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>

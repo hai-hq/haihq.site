@@ -2,8 +2,10 @@ import {
   contactEmail,
   defaultDescription,
   githubUrl,
+  linkedinUrl,
   siteName,
   siteUrl,
+  xUrl,
 } from "./site";
 
 export function fullTitle(title: string, absoluteTitle = false): string {
@@ -19,7 +21,7 @@ export const organizationJsonLd = {
   logo: `${siteUrl}/brand/logo.png`,
   email: contactEmail,
   description: defaultDescription,
-  sameAs: [githubUrl],
+  sameAs: [githubUrl, xUrl, linkedinUrl],
 };
 
 export const websiteJsonLd = {
