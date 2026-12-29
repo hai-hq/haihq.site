@@ -1,0 +1,74 @@
+---
+import Mark from "../../components/Mark.astro";
+import { releaseKinds } from "../../content.config";
+import Base from "../../layouts/Base.astro";
+import { formatDate, isoDate } from "../../lib/publications";
+import {
+  getReleases,
+  releaseLinks,
+  releasePath,
+  releaseTitle,
+} from "../../lib/releases";
+
+const entries = await getReleases();
+---
+
+<Base
+  title="Releases"
+  description="Models, benchmarks, datasets, and software released by HAIHQ, each with its facts label."
+  path="/releases"
+>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">HAIHQ / Releases</p>
+          <h1>Models, benchmarks, datasets, and software.</h1>
+        </div>
+        <Mark class="hero-mark" />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="list-heading">
+      <div class="wrap stack">
+        <h2 id="list-heading" class="sr-only">
+          All releases
+        </h2>
+        <ol class="entries">
+          {entries.map((entry) => (
+            <li>
+              <p class="entry-meta">
+                <time datetime={isoDate(entry.data.date)}>
+                  {formatDate(entry.data.date)}
+                </time>
+                <span>{releaseKinds[entry.data.kind]}</span>
+              </p>
+              <div class="entry-body">
+                <h3>
+                  <a href={releasePath(entry)}>{releaseTitle(entry)}</a>
+                </h3>
+                <p>{entry.data.summary}</p>
+                <p class="release-links">
+                  <a href={releasePath(entry)}>Facts label</a>
+                  {releaseLinks(entry).map((link) => (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.label}
+                      <span class="ext" aria-hidden="true">
+                        ↗
+                      </span>
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+</Base>

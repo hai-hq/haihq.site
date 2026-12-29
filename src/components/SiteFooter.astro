@@ -1,5 +1,11 @@
 ---
-import { contactEmail, contactUrl, githubUrl, nav } from "../lib/site";
+import {
+  contactEmail,
+  contactUrl,
+  githubUrl,
+  nav,
+  socialLinks,
+} from "../lib/site";
 ---
 
 <footer class="site-footer">
@@ -32,6 +38,15 @@ import { contactEmail, contactUrl, githubUrl, nav } from "../lib/site";
               <span class="sr-only"> (opens in a new tab)</span>
             </>
           )}
+        </a>
+      ))}
+      {socialLinks.map((item) => (
+        <a href={item.href} target="_blank" rel="noopener noreferrer">
+          {item.label}
+          <span class="ext" aria-hidden="true">
+            ↗
+          </span>
+          <span class="sr-only"> (opens in a new tab)</span>
         </a>
       ))}
       <a href={githubUrl} target="_blank" rel="noopener noreferrer">
