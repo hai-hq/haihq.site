@@ -62,3 +62,23 @@ To set up the form:
 The function is not part of `pnpm dev`. To test it with real email, copy `.dev.vars.example` to `.dev.vars`, fill it in, run `pnpm build`, and then run `npx wrangler pages dev dist`.
 
 `pnpm test` runs the function tests.
+
+## Newsletter form
+
+The sign-up form is in [src/components/SubscribeForm.astro](src/components/SubscribeForm.astro). It is on the home page, `/publications`, and `/get-involved`. It posts to `/api/subscribe`, a Pages Function in [functions/api/subscribe.ts](functions/api/subscribe.ts).
+
+The function checks the email address and sends it to a provider adapter. No provider is chosen yet, so the function answers `503 not_configured`. The form then tells the visitor to use the RSS feed.
+
+To connect a provider:
+
+1. In `functions/api/subscribe.ts`, add an adapter for the provider to `adapters`. The adapter must use the provider's double opt-in.
+2. Add a test for the adapter in `functions/api/subscribe.test.mjs`.
+3. In Cloudflare Pages, open **Settings > Variables and secrets**.
+4. Add the variables in the table below.
+5. Name the provider on [/privacy](src/pages/privacy.astro), if you want to show it.
+
+| Name                  | Value                                                                     |
+| --------------------- | ------------------------------------------------------------------------- |
+| `NEWSLETTER_PROVIDER` | Required. The key of the adapter in `adapters`, for example `buttondown`. |
+| `NEWSLETTER_API_KEY`  | Required. The API key of the provider. Add it as a secret.                |
+| `NEWSLETTER_LIST_ID`  | Optional. The list, audience, or group, if the provider uses one.         |

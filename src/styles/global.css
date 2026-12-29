@@ -1702,7 +1702,8 @@ h3 {
   accent-color: var(--charcoal);
 }
 
-.join-trap {
+.join-trap,
+.subscribe-trap {
   position: absolute;
   left: -10000px;
   width: 1px;
@@ -1734,6 +1735,52 @@ h3 {
   outline: none;
 }
 
+.subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 34rem;
+}
+
+.subscribe > label {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.subscribe-row {
+  display: flex;
+  gap: 8px;
+}
+
+.subscribe-row .btn {
+  flex-shrink: 0;
+  min-height: 46px;
+}
+
+.subscribe-row .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.subscribe .field-error {
+  margin-top: 0;
+}
+
+.subscribe-note {
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+
+.subscribe-note a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.subscribe-status:not(:empty) {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .call {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1758,5 +1805,9 @@ h3 {
 
   .choice + .choice span {
     border-left: 0;
+  }
+
+  .subscribe-row {
+    flex-direction: column;
   }
 }

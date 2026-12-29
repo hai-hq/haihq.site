@@ -1,4 +1,4 @@
-# Settings for the join form function with `wrangler pages dev`.
+# Settings for the form functions with `wrangler pages dev`.
 # Copy to .dev.vars. Do not commit .dev.vars.
 # In production, set the same names in Cloudflare Pages > Settings > Variables and secrets.
 
@@ -16,3 +16,10 @@ JOIN_EMAIL_TO=
 JOIN_EMAIL_FROM=
 # ZOHO_CPAAS_API_URL defaults to https://cpaas.zoho.com/v1.1/email.
 ZOHO_CPAAS_API_URL=
+
+# Newsletter form. Leave empty until a provider adapter exists in functions/api/subscribe.ts.
+# NEWSLETTER_PROVIDER is the key of the adapter. NEWSLETTER_API_KEY is a secret.
+NEWSLETTER_PROVIDER=
+NEWSLETTER_API_KEY=
+# Optional: the list, audience, or group ID, if the provider uses one.
+NEWSLETTER_LIST_ID=

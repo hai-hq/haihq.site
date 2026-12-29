@@ -1,6 +1,7 @@
 ---
 import Mark from "../../components/Mark.astro";
 import PublicationList from "../../components/PublicationList.astro";
+import SubscribeForm from "../../components/SubscribeForm.astro";
 import { projects, publicationTypes } from "../../content.config";
 import Base from "../../layouts/Base.astro";
 import { getPublications } from "../../lib/publications";
@@ -31,6 +32,7 @@ const filters = [
         <div class="hero-copy">
           <p class="kicker">HAIHQ / Publications</p>
           <h1>Articles, announcements, and papers.</h1>
+          <SubscribeForm id="publications-subscribe" />
           <a class="text-action" href="/publications/rss.xml">
             RSS feed
           </a>

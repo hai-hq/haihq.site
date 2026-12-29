@@ -2,6 +2,7 @@
 import Chain from "../components/Chain.astro";
 import Mark from "../components/Mark.astro";
 import PublicationList from "../components/PublicationList.astro";
+import SubscribeForm from "../components/SubscribeForm.astro";
 import Base from "../layouts/Base.astro";
 import {
   defaultDescription,
@@ -203,6 +204,7 @@ const method = [
           <a class="text-action" href="/publications">
             All publications →
           </a>
+          <SubscribeForm id="home-subscribe" />
         </div>
       </section>
     )}

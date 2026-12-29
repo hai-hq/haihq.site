@@ -1,6 +1,7 @@
 ---
 import JoinForm from "../components/JoinForm.astro";
 import Mark from "../components/Mark.astro";
+import SubscribeForm from "../components/SubscribeForm.astro";
 import Base from "../layouts/Base.astro";
 import { contactEmail, contactUrl, githubUrl } from "../lib/site";
 
@@ -160,6 +161,13 @@ const support = [
           <h2 id="join-heading">Apply to join HAIHQ.</h2>
         </div>
         <JoinForm areas={contribute} partners={partners} support={support} />
+      </div>
+    </section>
+
+    <section class="section" id="follow" aria-labelledby="follow-heading">
+      <div class="wrap stack">
+        <h2 id="follow-heading">Follow the work</h2>
+        <SubscribeForm id="involved-subscribe" />
       </div>
     </section>
 
