@@ -25,3 +25,6 @@ NEWSLETTER_API_KEY=
 # Required: the IDs of the SendByte brand and list.
 NEWSLETTER_BRAND_ID=
 NEWSLETTER_LIST_ID=
+# Optional, for `pnpm campaign`: the sender and reply-to address of campaigns.
+NEWSLETTER_FROM=
+NEWSLETTER_REPLY_TO=

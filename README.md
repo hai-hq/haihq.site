@@ -87,4 +87,26 @@ To set up the form:
 
 On the Free plan, SendByte sends at most 100 confirmation emails a day. When it reaches the limit, the form asks the visitor to try again later.
 
+### Send a publication to subscribers
+
+SendByte does not send the RSS feed by email. Send each publication as a campaign. The `campaign` script creates the draft from the front matter of the publication. It never sends the campaign.
+
+To send a publication:
+
+1. Publish the publication on the site, so that its link works.
+2. Make sure that `.dev.vars` has `NEWSLETTER_API_KEY` and `NEWSLETTER_BRAND_ID`.
+3. Run `pnpm campaign <slug> --dry-run`, and read the email that it prints.
+4. Run `pnpm campaign <slug>` to create the draft in SendByte.
+5. In SendByte, open the draft and send a test email to yourself.
+6. Send the campaign to the publications list.
+
+The slug is the file name of the publication, without `.md`. The email has the title, the date, the description, a link to the publication, and a link to the PDF if there is one.
+
+| Name                  | Value                                                               |
+| --------------------- | ------------------------------------------------------------------- |
+| `NEWSLETTER_FROM`     | Optional. The sender. The default is `HAIHQ <news@haihq.org>`.      |
+| `NEWSLETTER_REPLY_TO` | Optional. The reply-to address. The default is `contact@haihq.org`. |
+
+Turn off open and click tracking in the SendByte project. The privacy note says that the emails do not track opens or clicks.
+
 To change the provider, add an adapter to `adapters` in `functions/api/subscribe.ts`, with a test in `functions/api/subscribe.test.mjs`. The adapter must use the provider's double opt-in.
