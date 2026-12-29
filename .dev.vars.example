@@ -1,4 +1,4 @@
-# Settings for the join form function with `wrangler pages dev`.
+# Settings for the form functions with `wrangler pages dev`.
 # Copy to .dev.vars. Do not commit .dev.vars.
 # In production, set the same names in Cloudflare Pages > Settings > Variables and secrets.
 
@@ -16,3 +16,15 @@ JOIN_EMAIL_TO=
 JOIN_EMAIL_FROM=
 # ZOHO_CPAAS_API_URL defaults to https://cpaas.zoho.com/v1.1/email.
 ZOHO_CPAAS_API_URL=
+
+# Newsletter form.
+# NEWSLETTER_PROVIDER is the key of the adapter in functions/api/subscribe.ts.
+NEWSLETTER_PROVIDER=sendbyte
+# Required secret: a SendByte API key. A sk_test_ key sends no confirmation emails, so the form reports a failure.
+NEWSLETTER_API_KEY=
+# Required: the IDs of the SendByte brand and list.
+NEWSLETTER_BRAND_ID=
+NEWSLETTER_LIST_ID=
+# Optional, for `pnpm campaign`: the sender and reply-to address of campaigns.
+NEWSLETTER_FROM=
+NEWSLETTER_REPLY_TO=

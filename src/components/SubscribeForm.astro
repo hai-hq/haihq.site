@@ -1,0 +1,118 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+}
+
+const { id, label = "Get new publications by email" } = Astro.props;
+const inputId = `${id}-email`;
+const errorId = `${id}-error`;
+---
+
+<form
+  class="subscribe"
+  data-subscribe-form
+  action="/api/subscribe"
+  method="post"
+  novalidate
+>
+  <label for={inputId}>{label}</label>
+  <div class="subscribe-row field">
+    <input
+      id={inputId}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder="you@example.org"
+      required
+    />
+    <button class="btn btn-primary" type="submit">
+      Subscribe
+    </button>
+  </div>
+  <p class="field-error" id={errorId} hidden>
+    Enter a valid email address.
+  </p>
+  <div class="subscribe-trap" aria-hidden="true">
+    <label for={`${id}-website`}>Website</label>
+    <input
+      id={`${id}-website`}
+      name="website"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+    />
+  </div>
+  <p class="subscribe-note">
+    New publications only. Unsubscribe at any time.{" "}
+    <a href="/privacy#newsletter">Privacy</a>
+  </p>
+  <p class="subscribe-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const messages: Record<string, string> = {
+    sending: "Sending…",
+    done: "Check your inbox to confirm.",
+    not_configured: "Email sign-up is not open yet. Use the RSS feed.",
+    failed: "The sign-up did not go through. Try again later.",
+  };
+
+  document
+    .querySelectorAll<HTMLFormElement>("[data-subscribe-form]")
+    .forEach((form) => {
+      const input = form.querySelector<HTMLInputElement>("[name=email]")!;
+      const trap = form.querySelector<HTMLInputElement>("[name=website]")!;
+      const error = form.querySelector<HTMLElement>(".field-error")!;
+      const status = form.querySelector<HTMLElement>(".subscribe-status")!;
+      const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+
+      const setError = (show: boolean) => {
+        error.hidden = !show;
+        input.setAttribute("aria-invalid", String(show));
+        if (show) input.setAttribute("aria-describedby", error.id);
+        else input.removeAttribute("aria-describedby");
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        status.textContent = "";
+        const email = input.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setError(true);
+          input.focus();
+          return;
+        }
+        setError(false);
+
+        submit.disabled = true;
+        status.textContent = messages.sending;
+        let outcome: string;
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, website: trap.value }),
+          });
+          const body = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          if (res.ok) outcome = "done";
+          else if (body.error === "email") outcome = "email";
+          else if (body.error === "not_configured") outcome = "not_configured";
+          else outcome = "failed";
+        } catch {
+          outcome = "failed";
+        }
+        submit.disabled = false;
+        if (outcome === "email") {
+          status.textContent = "";
+          setError(true);
+          input.focus();
+          return;
+        }
+        status.textContent = messages[outcome];
+        if (outcome === "done") form.reset();
+      });
+    });
+</script>

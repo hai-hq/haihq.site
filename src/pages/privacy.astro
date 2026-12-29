@@ -1,0 +1,78 @@
+---
+import Base from "../layouts/Base.astro";
+import { contactEmail, contactUrl } from "../lib/site";
+---
+
+<Base
+  title="Privacy"
+  description="What HAIHQ keeps when you subscribe or send a form, and how to remove it."
+  path="/privacy"
+>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-copy">
+        <p class="kicker">HAIHQ / Privacy</p>
+        <h1>Privacy</h1>
+        <p class="lede">
+          We keep only what you send us, and use it only for what you asked.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="section"
+      id="newsletter"
+      aria-labelledby="newsletter-heading"
+    >
+      <div class="wrap stack">
+        <h2 id="newsletter-heading">Newsletter</h2>
+        <div class="prose">
+          <p>
+            When you subscribe, we keep your email address to send you new HAIHQ
+            publications.
+          </p>
+          <p>
+            We send you an email to confirm. We add you to the list only after
+            you confirm.
+          </p>
+          <p>
+            We use SendByte to store the address and send the emails. SendByte
+            stores the data in South Africa.
+          </p>
+          <p>We do not sell or share your address.</p>
+          <p>Our emails do not track opens or clicks.</p>
+          <p>
+            Each email has an unsubscribe link. You can also email{" "}
+            <a href={contactUrl}>{contactEmail}</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="forms" aria-labelledby="forms-heading">
+      <div class="wrap stack">
+        <h2 id="forms-heading">Get Involved form</h2>
+        <div class="prose">
+          <p>
+            The form sends your details to HAIHQ by email. We use them only to
+            reply to your request.
+          </p>
+          <p>Cloudflare Turnstile checks that a person sends the form.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tracking" aria-labelledby="tracking-heading">
+      <div class="wrap stack">
+        <h2 id="tracking-heading">Tracking</h2>
+        <div class="prose">
+          <p>This site has no analytics or advertising scripts.</p>
+          <p>
+            To see or delete what we keep about you, email{" "}
+            <a href={contactUrl}>{contactEmail}</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

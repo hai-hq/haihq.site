@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
-    "test": "node --test \"functions/**/*.test.mjs\"",
+    "test": "node --test \"functions/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
+    "campaign": "node --env-file-if-exists=.dev.vars scripts/draft-campaign.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preci": "pnpm format:check && pnpm lint && pnpm test && pnpm check && pnpm build"
@@ -29,6 +30,7 @@
     "prettier": "^3.9.9",
     "prettier-plugin-astro": "^1.1.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.0"
+    "typescript-eslint": "^8.71.0",
+    "yaml": "^2.9.1"
   }
 }

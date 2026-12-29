@@ -29,4 +29,5 @@ export const publicRoutes = [
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/get-involved", changeFrequency: "monthly", priority: 0.7 },
   { path: "/publications", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
 ] as const;
