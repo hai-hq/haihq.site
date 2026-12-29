@@ -17,9 +17,11 @@ JOIN_EMAIL_FROM=
 # ZOHO_CPAAS_API_URL defaults to https://cpaas.zoho.com/v1.1/email.
 ZOHO_CPAAS_API_URL=
 
-# Newsletter form. Leave empty until a provider adapter exists in functions/api/subscribe.ts.
-# NEWSLETTER_PROVIDER is the key of the adapter. NEWSLETTER_API_KEY is a secret.
-NEWSLETTER_PROVIDER=
+# Newsletter form.
+# NEWSLETTER_PROVIDER is the key of the adapter in functions/api/subscribe.ts.
+NEWSLETTER_PROVIDER=sendbyte
+# Required secret: a SendByte API key. A sk_test_ key sends no confirmation emails, so the form reports a failure.
 NEWSLETTER_API_KEY=
-# Optional: the list, audience, or group ID, if the provider uses one.
+# Required: the IDs of the SendByte brand and list.
+NEWSLETTER_BRAND_ID=
 NEWSLETTER_LIST_ID=
